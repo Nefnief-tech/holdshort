@@ -4,6 +4,8 @@
 
 <p align="center"><a href="https://github.com/Nefnief-tech/holdshort/releases/latest/download/holdshort.apk"><img src="docs/brand/button.webp" height="56" alt="Download for Android"></a></p>
 
+<p align="center"><a href="https://nefnief-tech.github.io/holdshort/">See it on the website</a></p>
+
 For Android 8 or newer on arm64 phones, which is nearly all of them. Open the file on the phone, then add your first flight number.
 
 ![A white aircraft with a neon tail on the runway of London Heathrow, terminals behind it, gate 5 marked in yellow](docs/landing.webp)

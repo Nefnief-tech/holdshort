@@ -39,7 +39,9 @@ data class Settings(
     val live: Boolean = true,
     val widgets: WidgetLook = WidgetLook(),
     /** Time zone that time differences are shown against. Stays when the phone travels. */
-    val home: String = ""
+    val home: String = "",
+    /** Whether the introduction was seen. Written by [SettingsStore.welcome] only. */
+    val welcomed: Boolean = false
 ) {
     val homeZone: ZoneId get() = runCatching { ZoneId.of(home) }.getOrDefault(ZoneId.systemDefault())
 }
@@ -74,6 +76,7 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
     private val widgetOthers = booleanPreferencesKey("widget_others")
     private val widgetDark = booleanPreferencesKey("widget_dark")
     private val home = stringPreferencesKey("home_zone")
+    private val welcomed = booleanPreferencesKey("welcomed")
     private val hiddenLive = stringSetPreferencesKey("live_hidden")
 
     val flow: Flow<Settings> = context.store.data.map { p ->
@@ -99,7 +102,8 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
                 p[widgetOthers] ?: d.widgets.others,
                 p[widgetDark] ?: d.widgets.dark
             ),
-            p[home].orEmpty()
+            p[home].orEmpty(),
+            p[welcomed] ?: d.welcomed
         )
     }
 
@@ -136,6 +140,10 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
             // The key of a map this app no longer has.
             it.remove(stringPreferencesKey("mapbox"))
         }
+    }
+
+    suspend fun welcome() {
+        context.store.edit { it[welcomed] = true }
     }
 
     /** Flights whose live notification was swiped away. */

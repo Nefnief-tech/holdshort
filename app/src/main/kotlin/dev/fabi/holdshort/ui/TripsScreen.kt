@@ -16,8 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -40,21 +40,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,14 +72,19 @@ import dev.fabi.holdshort.core.FlightState
 import dev.fabi.holdshort.core.clock
 import dev.fabi.holdshort.core.connectionFrom
 import dev.fabi.holdshort.core.deltaText
+import dev.fabi.holdshort.core.distanceText
 import dev.fabi.holdshort.core.groupsOf
 import dev.fabi.holdshort.core.isLate
 import dev.fabi.holdshort.core.isPast
+import dev.fabi.holdshort.core.lapOf
+import dev.fabi.holdshort.core.lapText
 import dev.fabi.holdshort.core.leadOf
 import dev.fabi.holdshort.core.progress
 import dev.fabi.holdshort.core.relativeDay
 import dev.fabi.holdshort.core.signOf
 import dev.fabi.holdshort.core.stateOf
+import dev.fabi.holdshort.core.statsOf
+import dev.fabi.holdshort.core.sunHere
 import dev.fabi.holdshort.sharedFlight
 import java.time.Instant
 import java.time.ZoneId
@@ -131,7 +138,7 @@ fun Screen(
 
 /** Clock and battery above the bar. Each page says it for itself once it is in front, so nothing has to be undone. */
 @Composable
-private fun StatusIcons(white: Boolean) {
+fun StatusIcons(white: Boolean) {
     val activity = LocalActivity.current ?: return
     LifecycleResumeEffect(white) {
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = !white
@@ -156,7 +163,28 @@ fun TripsScreen(vm: TripsViewModel, search: AddViewModel, onOpen: (String) -> Un
     var adding by rememberSaveable { mutableStateOf(false) }
     if (adding) AddFlight(search) { adding = false }
 
-    TripsContent(all?.filterNot { isPast(it, now) }, now, error, refreshing, vm::refresh, onOpen, { adding = true }, onHistory, onSettings)
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val known = settings
+    // Only for a new app: whoever has flights knows it already.
+    if (known != null && !known.welcomed && all?.isEmpty() == true) {
+        WelcomeScreen(
+            known.keys.keyless,
+            onDone = {
+                adding = true
+                vm.welcomed()
+            },
+            onSkip = vm::welcomed,
+            onKey = {
+                vm.welcomed()
+                onSettings()
+            }
+        )
+        return
+    }
+    // Until the settings are read it could still be the introduction.
+    val (past, next) = all?.takeIf { known != null }?.partition { isPast(it, now) } ?: (emptyList<Flight>() to null)
+    val metric = known?.metric != false
+    TripsContent(next, now, error, refreshing, vm::refresh, onOpen, { adding = true }, onHistory, onSettings, past, metric)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -170,7 +198,9 @@ fun TripsContent(
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
     onHistory: () -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    past: List<Flight> = emptyList(),
+    metric: Boolean = true
 ) {
     val list = rememberLazyListState()
     Screen(
@@ -197,7 +227,9 @@ fun TripsContent(
         }
     ) { padding ->
         PullToRefreshBox(refreshing, onRefresh, Modifier.fillMaxSize().padding(padding)) {
-            TripsList(list, flights, now, error, onOpen, onAdd, onRefresh)
+            TripsList(list, flights, now, error, onOpen, onAdd, onRefresh) {
+                if (past.any { it.status.value.down }) item("so far") { SoFar(past, metric, Modifier.animateItem(), onHistory) }
+            }
         }
     }
 }
@@ -211,7 +243,8 @@ private fun TripsList(
     error: String?,
     onOpen: (String) -> Unit,
     onAdd: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    below: LazyListScope.() -> Unit
 ) {
     val lead = leadOf(flights.orEmpty())
     val groups = groupsOf(flights.orEmpty(), lead, now, ZoneId.systemDefault())
@@ -224,7 +257,7 @@ private fun TripsList(
         if (error != null) {
             item { Banner(error) { TextButton(onRetry) { Text("Retry") } } }
         }
-        if (flights?.isEmpty() == true) item { EmptyTrips(onAdd) }
+        if (flights?.isEmpty() == true) item { EmptyTrips(now, onAdd) }
         if (lead != null) {
             item(lead.id) {
                 WithConnection(lead, flights, Modifier.animateItem(), onOpen) {
@@ -247,6 +280,7 @@ private fun TripsList(
                 }
             }
         }
+        if (flights != null) below()
     }
 }
 
@@ -263,23 +297,52 @@ private fun WithConnection(
     connectionFrom(flight, flights.orEmpty())?.let { ConnectionRow(it, onOpen = onOpen) }
 }
 
+/** Nothing to follow yet: the sky outside by the time of day, and the plane waiting for a flight. */
 @Composable
-private fun EmptyTrips(onAdd: () -> Unit) {
+private fun EmptyTrips(now: Instant, onAdd: () -> Unit) {
     val c = LocalHoldColors.current
+    val dark = c.surface.luminance() < 0.5f
+    val sun = remember(now) { sunHere(now, ZoneId.systemDefault()) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.hero)).background(c.surfaceElevated)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clipToBounds()
+                .skyAround(sun, airy = true, deep = dark, wind = rememberWind(fast = false))
+                .background(Brush.verticalGradient(0.6f to c.surfaceElevated.copy(alpha = 0f), 1f to c.surfaceElevated))
+                .padding(vertical = 40.dp),
+            Alignment.Center
+        ) {
+            Image(painterResource(R.drawable.brand_plane), null, Modifier.fillMaxWidth(0.85f), contentScale = ContentScale.FillWidth)
+        }
+        Column(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp)) {
+            TrackLine(0f, Modifier.fillMaxWidth(), marker = true, held = true, markerColor = c.onSurface, behind = c.surfaceElevated)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Where to next?", Modifier.semantics { heading() }, c.onSurface, style = MaterialTheme.typography.titleLarge)
+                Text("Add a flight and follow it from gate to belt.", color = c.onSurface, style = MaterialTheme.typography.bodyLarge)
+            }
+            AccentButton("Add a flight", Modifier.fillMaxWidth(), onClick = onAdd)
+        }
+    }
+}
+
+/** All flights so far, as a way around the Earth. */
+@Composable
+private fun SoFar(past: List<Flight>, metric: Boolean, modifier: Modifier, onOpen: () -> Unit) {
+    val c = LocalHoldColors.current
+    val km = remember(past) { statsOf(past).distanceKm }
     Column(
-        Modifier.fillMaxWidth().padding(top = 96.dp),
-        Arrangement.spacedBy(20.dp),
-        Alignment.CenterHorizontally
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Radius.large))
+            .background(c.surfaceElevated)
+            .clickable(onClickLabel = "Open history", onClick = onOpen)
+            .padding(16.dp),
+        Arrangement.spacedBy(12.dp)
     ) {
-        TrackLine(0f, Modifier.width(200.dp), marker = true, held = true, markerColor = c.onSurface)
-        Text("Holding short", color = c.onSurface, style = MaterialTheme.typography.titleLarge)
-        Text(
-            "No upcoming flights. Add one and get cleared for takeoff.",
-            color = c.onSurfaceMuted,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyLarge
-        )
-        AccentButton("Add a flight", onClick = onAdd)
+        Text("${distanceText(km, metric)} flown", color = c.onSurface, style = MaterialTheme.typography.titleLarge)
+        TrackLine(lapOf(km), Modifier.fillMaxWidth(), marker = true, behind = c.surfaceElevated, markerColor = c.onSurface)
+        Text(lapText(km), color = c.onSurfaceMuted, style = MaterialTheme.typography.labelMedium)
     }
 }
 

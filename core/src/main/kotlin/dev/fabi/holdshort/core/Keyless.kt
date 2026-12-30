@@ -13,6 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Url
 
 // Free sources that need no key: adsbdb knows usual routes, adsb.lol and adsb.fi hear aircraft.
 // They know nothing about schedules, gates, delays or cancellations.
@@ -95,15 +96,17 @@ internal interface AdsbApi {
     @GET("hex/{address}")
     suspend fun byAddress(@Path("address") icao24: String): AdsbReply
 
-    /** Everything within [nm] nautical miles. */
-    @GET("lat/{lat}/lon/{lon}/dist/{nm}")
-    suspend fun around(@Path("lat") lat: Double, @Path("lon") lon: Double, @Path("nm") nm: Int): AdsbReply
+    @GET
+    suspend fun ask(@Url path: String): AdsbReply
 }
 
+/** Everything within [nm] nautical miles. adsb.fi has a newer address for this question, and only for this one. */
+internal suspend fun AdsbApi.around(source: Provider, lat: Double, lon: Double, nm: Int): AdsbReply =
+    ask((if (source == Provider.ADSB_FI) "../v3/" else "") + "lat/$lat/lon/$lon/dist/$nm")
+
 @Serializable
-internal data class AdsbReply(val ac: List<AdsbAircraft>? = null, val aircraft: List<AdsbAircraft>? = null) {
-    /** adsb.fi calls the list differently when asked for a place. */
-    val all get() = ac ?: aircraft.orEmpty()
+internal data class AdsbReply(val ac: List<AdsbAircraft>? = null) {
+    val all get() = ac.orEmpty()
 }
 
 @Serializable

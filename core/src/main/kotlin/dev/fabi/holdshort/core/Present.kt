@@ -311,6 +311,20 @@ fun statsOf(flights: List<Flight>): Stats {
     )
 }
 
+private const val EARTH_KM = 40_075L
+
+/** How much of the current lap around the Earth is done. */
+fun lapOf(km: Long): Float = (km % EARTH_KM).toFloat() / EARTH_KM
+
+fun lapText(km: Long): String {
+    val percent = "${(lapOf(km) * 100).toInt()}%"
+    return when (val laps = km / EARTH_KM) {
+        0L -> "$percent of the way around the Earth"
+        1L -> "Once around the Earth, $percent of the second time"
+        else -> "$laps times around the Earth, $percent of the next"
+    }
+}
+
 fun relativeDay(date: LocalDate, now: Instant, zone: ZoneId): String = when (date) {
     now.atZone(zone).toLocalDate() -> "Today"
     now.atZone(zone).toLocalDate().plusDays(1) -> "Tomorrow"

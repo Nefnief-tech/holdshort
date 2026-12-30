@@ -2,6 +2,7 @@ package dev.fabi.holdshort.core
 
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -90,6 +91,9 @@ internal data class AdsbdbAircraftReply(val response: Body) {
         fun toAircraft() = Aircraft("$manufacturer $type", registration, owner?.ifBlank { null })
     }
 }
+
+/** Roughly how high the sun stands where clocks show this [zone]'s time: the app never asks where the phone is. */
+fun sunHere(at: Instant, zone: ZoneId): Double = sunElevation(45.0, zone.rules.getStandardOffset(at).totalSeconds / 240.0, at)
 
 /** Degrees of the sun above the horizon, to about a tenth of a degree. */
 fun sunElevation(lat: Double, lon: Double, at: Instant): Double {

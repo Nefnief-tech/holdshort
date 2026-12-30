@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -37,7 +38,9 @@ import dev.fabi.holdshort.ui.LocalHoldColors
 import dev.fabi.holdshort.ui.MapScreen
 import dev.fabi.holdshort.ui.Motion
 import dev.fabi.holdshort.ui.SettingsScreen
+import dev.fabi.holdshort.ui.SettingsViewModel
 import dev.fabi.holdshort.ui.TripsScreen
+import dev.fabi.holdshort.ui.WelcomeScreen
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -126,7 +129,11 @@ private fun Navigation(openFlight: String?, opened: () -> Unit) {
             composable("flight/{id}/inbound") { InboundScreen(hiltViewModel(), back) }
             composable("history") { HistoryScreen(hiltViewModel(), back, { nav.navigate("globe") }) { nav.navigate("flight/$it") } }
             composable("globe") { GlobeScreen(hiltViewModel(), back) }
-            composable("settings") { SettingsScreen(hiltViewModel(), back) }
+            composable("settings") { SettingsScreen(hiltViewModel(), back) { nav.navigate("welcome") } }
+            composable("welcome") {
+                val settings by hiltViewModel<SettingsViewModel>().settings.collectAsStateWithLifecycle()
+                settings?.let { WelcomeScreen(it.keys.keyless, back, back, onKey = null) }
+            }
         }
     }
 }

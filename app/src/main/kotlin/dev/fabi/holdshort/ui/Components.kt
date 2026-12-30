@@ -73,6 +73,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import dev.fabi.holdshort.R
@@ -170,7 +171,7 @@ fun airlineWash(flight: Flight, now: Instant): Color {
     return LocalHoldColors.current.airline(flight.ident)?.takeIf { !struck }?.copy(alpha = HERO_WASH) ?: Color.Transparent
 }
 
-/** With [onOpen] it stands on the home screen, where it also names the flight and shows the aircraft. */
+/** With [onOpen] it stands on the home screen, where it also names the flight. */
 @Composable
 fun StatusHero(flight: Flight, now: Instant, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
     val c = LocalHoldColors.current
@@ -197,7 +198,7 @@ fun StatusHero(flight: Flight, now: Instant, modifier: Modifier = Modifier, onOp
             .background(c.surfaceElevated)
             .then(if (onOpen != null) Modifier.clickable(onClickLabel = "Open flight details", onClick = onOpen) else Modifier)
     ) {
-        if (onOpen == null) AircraftScene(flight, now, tone.compositeOver(c.surfaceElevated))
+        AircraftScene(flight, now, tone.compositeOver(c.surfaceElevated), if (onOpen != null) 16.dp else 0.dp)
         Column(
             Modifier.background(Brush.verticalGradient(listOf(tone, Color.Transparent))).padding(20.dp),
             Arrangement.spacedBy(16.dp)
@@ -238,9 +239,6 @@ fun StatusHero(flight: Flight, now: Instant, modifier: Modifier = Modifier, onOp
                     }
                     if (sign != null) SignBadge(sign.text, sign.belt, sign.label)
                 }
-            }
-            if (onOpen != null) {
-                aircraftImage(flight, View.SIDE)?.let { Image(it, null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth) }
             }
             val times: @Composable (Modifier, TextAlign) -> Unit = { m, end ->
                 if (timed) {
@@ -290,17 +288,18 @@ fun barSky(flight: Flight, now: Instant): Color? = sunAround(flight, now)?.let {
 
 /** The aircraft in the sky it is in right now, by the local time there. Runs from the bar above into the [ground] below. */
 @Composable
-private fun AircraftScene(flight: Flight, now: Instant, ground: Color) {
+private fun AircraftScene(flight: Flight, now: Instant, ground: Color, above: Dp) {
     val image = aircraftImage(flight, View.ANGLE) ?: return
     // Towards a dark page the sky stays deep: a bright horizon would turn grey on the way down.
     val dark = LocalHoldColors.current.surface.luminance() < 0.5f
+    val wind = rememberWind(fast = flight.status.value.airborne)
     val sky = sunAround(flight, now)?.let {
         val bar = skyColors(it).top
-        Modifier.skyAround(it, airy = true, deep = dark).background(
+        Modifier.skyAround(it, airy = true, deep = dark, wind = wind).background(
             Brush.verticalGradient(0f to bar, 0.35f to bar.copy(alpha = 0f), 0.6f to ground.copy(alpha = 0f), 1f to ground)
         )
     }
-    Box(Modifier.fillMaxWidth().clipToBounds().then(sky ?: Modifier).padding(bottom = 20.dp), Alignment.Center) {
+    Box(Modifier.fillMaxWidth().clipToBounds().then(sky ?: Modifier).padding(top = above, bottom = 20.dp), Alignment.Center) {
         Image(image, null, Modifier.fillMaxWidth(0.75f), contentScale = ContentScale.FillWidth)
     }
 }

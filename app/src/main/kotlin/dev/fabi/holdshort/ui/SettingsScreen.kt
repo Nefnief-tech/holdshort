@@ -57,11 +57,11 @@ import java.time.ZoneId
 import java.util.Locale
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, onWelcome: () -> Unit) {
     val saved by vm.settings.collectAsStateWithLifecycle()
     val usage by vm.usage.collectAsStateWithLifecycle()
     Screen("Settings", onBack) { padding ->
-        saved?.let { SettingsContent(it, usage, Modifier.padding(padding), vm::save) { vm.deleteEverything(onBack) } }
+        saved?.let { SettingsContent(it, usage, Modifier.padding(padding), vm::save, onWelcome) { vm.deleteEverything(onBack) } }
     }
 }
 
@@ -157,6 +157,7 @@ fun SettingsContent(
     usage: Map<Provider, Int>,
     modifier: Modifier = Modifier,
     onSave: (Settings) -> Unit,
+    onWelcome: () -> Unit = {},
     onDeleteEverything: () -> Unit
 ) {
     val context = LocalContext.current
@@ -209,6 +210,7 @@ fun SettingsContent(
             note = "Live tracking works without any key. Keys stay on this phone and go only to the service they belong to."
         )
         Group(
+            { GroupRow("Introduction", onClick = onWelcome) },
             { GroupRow("Data and credits") { reading = About.SOURCES } },
             { GroupRow("Privacy") { reading = About.PRIVACY } },
             title = "About"
@@ -345,12 +347,16 @@ private fun Secret(label: String, value: String, onChange: (String) -> Unit) = O
     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password)
 )
 
+/** Asks for a link to its site wherever its data is used. */
+private const val ADSB_FI = "adsb.fi"
+
 @Composable
 private fun AboutSheet(about: About, onDismiss: () -> Unit) {
     val rows = when (about) {
         About.SOURCES -> listOf(
             "Flight status" to "FlightAware, SkyLink, AeroDataBox and Aviationstack",
-            "Live positions" to "adsb.lol, adsb.fi and the OpenSky Network",
+            "Live positions" to ADSB_FI,
+            "More live positions" to "adsb.lol and the OpenSky Network",
             "Routes and aircraft" to "adsbdb and hexdb.io",
             "Weather" to "Open-Meteo (CC BY 4.0)",
             "Airports" to
@@ -359,7 +365,7 @@ private fun AboutSheet(about: About, onDismiss: () -> Unit) {
                 "Anyone can improve them at gateway.x-plane.com.",
             "Maps" to "MapLibre (BSD) with OpenFreeMap © OpenMapTiles. Data from OpenStreetMap contributors",
             "Aircraft" to "Rendered from FlightTrace models, based on FlightGear and FGMEMBERS work (GPLv2). " +
-                "Airline names and logos belong to the airlines."
+                "Airline names and logos belong to the airlines. Holdshort isn't affiliated with any of them."
         )
 
         About.PRIVACY -> listOf(
@@ -369,9 +375,12 @@ private fun AboutSheet(about: About, onDismiss: () -> Unit) {
             "Maps" to "OpenFreeMap sees which parts of the map you open."
         )
     }
+    val web = LocalUriHandler.current
     HoldSheet(if (about == About.SOURCES) "Data and credits" else "Privacy", onDismiss) {
         Group(
-            *rows.map<Pair<String, String>, @Composable () -> Unit> { (label, text) -> { GroupRow(label, detail = text) } }.toTypedArray(),
+            *rows.map<Pair<String, String>, @Composable () -> Unit> { (label, text) ->
+                { GroupRow(label, detail = text, onClick = if (text == ADSB_FI) ({ web.openUri("https://$ADSB_FI") }) else null) }
+            }.toTypedArray(),
             color = LocalHoldColors.current.surfaceOverlay
         )
     }

@@ -67,4 +67,4 @@ GPL version 3, see [LICENSE](LICENSE). Holdshort comes without any warranty. Don
 - Map: [MapLibre](https://maplibre.org/) (BSD), [OpenFreeMap](https://openfreemap.org/) © OpenMapTiles, data from OpenStreetMap contributors
 - Airport list: OurAirports. Weather: Open-Meteo (CC BY 4.0)
 
-Airline names and liveries belong to the airlines, which have nothing to do with Holdshort.
+Holdshort isn't affiliated with any airline. Airline names, logos and liveries belong to the airlines; the app shows them only to say who flies.

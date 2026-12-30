@@ -128,6 +128,10 @@ object Motion {
     const val MEDIUM = 250
     const val LONG = 600
 
+    /** A cloud from one side of the picture to the other, in the air and on the ground. */
+    const val WIND_FAST = 40_000
+    const val WIND = 160_000
+
     /** The plane crossing the hold-short line. Once per flight, so it may take its time. */
     const val TAKEOFF = 1600
 
@@ -135,4 +139,7 @@ object Motion {
     const val STAGGER = 40
     val emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val decelerate = CubicBezierEasing(0f, 0f, 0.2f, 1f)
+
+    /** Slow at first, then gone. */
+    val takeoff = CubicBezierEasing(0.5f, 0f, 0.9f, 0.6f)
 }

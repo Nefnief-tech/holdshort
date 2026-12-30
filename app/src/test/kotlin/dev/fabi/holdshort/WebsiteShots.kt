@@ -59,7 +59,9 @@ class WebsiteShots {
 
     private val planned = Instant.parse("2026-12-27T12:00:00Z")
     private val samples = Samples.all(planned)
-    private val waiting = samples.getValue("delayed")
+
+    /** Without its callsign it is in no airline's paint: these pictures advertise the app. */
+    private val waiting = samples.getValue("delayed").copy(callsign = null)
     private val zone = ZoneId.of("Europe/Berlin")
 
     @Before fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone(zone))
@@ -134,7 +136,7 @@ class WebsiteShots {
     }
 
     @Test fun home() = shoot("home", planned, null) {
-        TripsContent(listOf("delayed", "on_time").map(samples::getValue), planned, null, false, {}, {}, {}, {}, {})
+        TripsContent(listOf(waiting, samples.getValue("on_time")), planned, null, false, {}, {}, {}, {}, {})
     }
 
     @Test fun gate() {

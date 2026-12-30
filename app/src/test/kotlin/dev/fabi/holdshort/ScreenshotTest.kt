@@ -57,6 +57,7 @@ import dev.fabi.holdshort.ui.Screen
 import dev.fabi.holdshort.ui.SearchState
 import dev.fabi.holdshort.ui.SettingsContent
 import dev.fabi.holdshort.ui.TripsContent
+import dev.fabi.holdshort.ui.WelcomeScreen
 import dev.fabi.holdshort.ui.barSky
 import dev.fabi.holdshort.ui.glued
 import java.time.Instant
@@ -198,8 +199,10 @@ class ScreenshotTest(private val dark: Boolean, private val scale: Float) {
 
     @Test fun keylessInAir() = detail("tracked")
 
+    private val flown = listOf("landed", "past", "cancelled").map(samples::getValue)
+
     private fun home(flights: List<Flight>, error: String? = null, onOpen: (String) -> Unit = {}, onAdd: () -> Unit = {}) =
-        show { TripsContent(flights, NOW, error, false, {}, onOpen, onAdd, {}, {}) }
+        show { TripsContent(flights, NOW, error, false, {}, onOpen, onAdd, {}, {}, flown) }
 
     @Test fun trips() {
         var opened = ""
@@ -249,6 +252,43 @@ class ScreenshotTest(private val dark: Boolean, private val scale: Float) {
     @Test fun tripsEmptyOffline() {
         home(emptyList(), "No connection. Showing saved data.")
         shoot("trips_empty")
+    }
+
+    /** By swiping: the ripple of a tapped button runs in real time and would change the pictures. */
+    private fun turnPage() {
+        compose.onRoot().performTouchInput { swipe(center + Offset(width / 3f, 0f), center - Offset(width / 3f, 0f), 200) }
+        settle()
+    }
+
+    @Test fun `the introduction leads to the first flight`() {
+        val asked = mutableListOf<String>()
+        show { WelcomeScreen(keyless = true, { asked += "flight" }, { asked += "skip" }, { asked += "key" }) }
+        shoot("welcome_1")
+        // Hidden until the last page.
+        compose.onNodeWithText("Add a key").assertDoesNotExist()
+        turnPage()
+        shoot("welcome_2")
+        turnPage()
+        shoot("welcome_3")
+        tap("Add a key", scroll = false)
+        tap("Add your first flight", scroll = false)
+        assertEquals(listOf("key", "flight"), asked)
+    }
+
+    @Test fun `with a key the introduction says so`() {
+        show { WelcomeScreen(keyless = false, {}, {}, onKey = null) }
+        repeat(2) { turnPage() }
+        shoot("welcome_again")
+        compose.onNodeWithText("Add a key").assertDoesNotExist()
+    }
+
+    @Test fun `the introduction can be tapped through or skipped`() {
+        val asked = mutableListOf<String>()
+        show { WelcomeScreen(keyless = false, { asked += "done" }, { asked += "skip" }, onKey = null) }
+        tap("Skip", scroll = false)
+        repeat(2) { tap("Next", scroll = false) }
+        tap("Done", scroll = false)
+        assertEquals(listOf("skip", "done"), asked)
     }
 
     @Test fun historyEmpty() {
@@ -307,6 +347,8 @@ class ScreenshotTest(private val dark: Boolean, private val scale: Float) {
         shoot("settings")
         tap("Data and credits")
         shootSheet("sheet_credits")
+        tap("adsb.fi", scroll = false)
+        assertEquals("https://adsb.fi", shadowOf(compose.activity).nextStartedActivity?.dataString)
     }
 
     @Test fun `widget choices apply at once`() {

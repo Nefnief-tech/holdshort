@@ -172,6 +172,13 @@ class RulesTest {
         assertEquals("Paris", Airports.find("CDG")?.city)
     }
 
+    @Test fun `distance as laps around the Earth`() {
+        assertEquals("5% of the way around the Earth", lapText(2_004))
+        assertEquals("Once around the Earth, 0% of the second time", lapText(40_075))
+        assertEquals("2 times around the Earth, 50% of the next", lapText(100_188))
+        assertEquals(0.5f, lapOf(100_188), 0.01f)
+    }
+
     @Test fun `great circle crosses the date line without jumping`() {
         val path = greatCircle(Airports.find("NRT")!!, Airports.find("LAX")!!)
         assertTrue(path.zipWithNext().all { (a, b) -> kotlin.math.abs(a.second - b.second) < 10 })

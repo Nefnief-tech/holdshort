@@ -87,11 +87,12 @@ fun AccentButton(text: String, modifier: Modifier = Modifier, enabled: Boolean =
 
 /** Secondary action: full-strength text, because grey text reads as disabled. */
 @Composable
-fun QuietButton(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
+fun QuietButton(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, enabled: Boolean = true, onClick: () -> Unit) {
     val c = LocalHoldColors.current
     OutlinedButton(
         onClick,
         modifier.fillMaxWidth().heightIn(min = 48.dp),
+        enabled,
         shape = RoundedCornerShape(Radius.medium),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface),
         border = BorderStroke(1.dp, c.onSurfaceMuted)

@@ -39,7 +39,7 @@ class FlightSourceTest {
         override fun withZone(zone: java.time.ZoneId) = this
     }
     private var budgetLeft = true
-    private var nearby = """{"aircraft":[]}"""
+    private var nearby = """{"ac":[]}"""
     private var byAddress = """{"ac":[]}"""
     private var link: String? = null
     private var box: String? = null
@@ -60,9 +60,9 @@ class FlightSourceTest {
                 fun ok(name: String) = MockResponse(body = fixture(name))
                 return when {
                     path.startsWith("/lol/") -> MockResponse(code = receiverCode)
-                    path.startsWith("/fi/hex/") -> MockResponse(body = byAddress)
-                    path.startsWith("/fi/lat/") -> MockResponse(body = nearby)
-                    path.startsWith("/fi/") -> MockResponse(body = aircraft)
+                    path.startsWith("/fi/v2/hex/") -> MockResponse(body = byAddress)
+                    path.startsWith("/fi/v3/lat/") -> MockResponse(body = nearby)
+                    path.startsWith("/fi/v2/") -> MockResponse(body = aircraft)
                     path == "/meteo/forecast" -> {
                         hours += request.url.queryParameter("start_hour")
                         MockResponse(body = """{"hourly":{"time":[1],"temperature_2m":[13.6],"weather_code":[61]}}""")
@@ -119,7 +119,7 @@ class FlightSourceTest {
                 "${base}token",
                 "${base}db/",
                 "${base}lol/",
-                "${base}fi/",
+                "${base}fi/v2/",
                 "${base}meteo/", "${base}hex/", "${base}link/", "${base}box/"
             )
         )
@@ -291,11 +291,11 @@ class FlightSourceTest {
         val known = s.search("LH1112", day).single()
         fun plane(callsign: String, hex: String, altitude: String = "9000") =
             """{"hex":"$hex","flight":"$callsign ","r":"D-AIUA","t":"A320","alt_baro":$altitude,"gs":280,"lat":49.9,"lon":8.3}"""
-        nearby = """{"aircraft":[${plane("DLH4YA", "3c66a1")},${plane("DLH99", "3c66a2")},${plane("RYR4YA", "4c0001")}]}"""
+        nearby = """{"ac":[${plane("DLH4YA", "3c66a1")},${plane("DLH99", "3c66a2")},${plane("RYR4YA", "4c0001")}]}"""
 
         // Long before departure nobody looks for it.
         assertEquals(FlightStatus.SCHEDULED, s.refresh(known).status.value)
-        assertTrue(calls.none { it.startsWith("/fi/lat/") })
+        assertTrue(calls.none { "/lat/" in it })
 
         // Another flight number and another airline are not it.
         clock.now = DEPARTS + mins(2)
@@ -314,9 +314,9 @@ class FlightSourceTest {
         assertTrue(calls.none { it.startsWith("/link/") })
 
         // Two that fit could be either, and another route is neither.
-        nearby = """{"aircraft":[${plane("DLH4YA", "3c66a1")},${plane("DLH7KC", "3c66a3")}]}"""
+        nearby = """{"ac":[${plane("DLH4YA", "3c66a1")},${plane("DLH7KC", "3c66a3")}]}"""
         assertEquals(null, source().position(known))
-        nearby = """{"aircraft":[${plane("DLH4YA", "3c66a1")}]}"""
+        nearby = """{"ac":[${plane("DLH4YA", "3c66a1")}]}"""
         hexRoute = "LEMD-EDDF"
         assertEquals(null, source().position(known))
     }
@@ -676,6 +676,13 @@ class FlightSourceTest {
         assertEquals(15.1, sun("2026-12-21T12:00:00Z"), 0.5)
         assertEquals(-62.0, sun("2026-12-21T00:00:00Z"), 0.5)
         assertEquals(0.0, sun("2026-03-20T18:12:00Z"), 1.0)
+    }
+
+    @Test fun `the sky at home follows the clock of the time zone`() {
+        fun sun(time: String, zone: String) = sunHere(java.time.Instant.parse(time), java.time.ZoneId.of(zone))
+        assertTrue(sun("2026-06-21T11:00:00Z", "Europe/Berlin") > 60)
+        assertTrue(sun("2026-06-21T11:00:00Z", "Asia/Tokyo") < 20)
+        assertTrue(sun("2026-06-21T11:00:00Z", "Pacific/Auckland") < 0)
     }
 
     @Test fun `listening every second keeps the path short and its end current`() {

@@ -81,6 +81,12 @@ class WidgetTest(private val dark: Boolean, private val scale: Float) {
 
     @Test fun delayed() = state("delayed", "on_time", "cancelled", "scheduled")
 
+    /** For the website, which shows no airline's paint. */
+    @Test fun website() = shoot(
+        "website",
+        listOf(samples.getValue("delayed").copy(callsign = null)) + listOf("on_time", "cancelled", "scheduled").map(samples::getValue)
+    )
+
     @Test fun plain() = shoot(
         "plain",
         listOf("delayed", "on_time", "cancelled", "scheduled").map(samples::getValue),

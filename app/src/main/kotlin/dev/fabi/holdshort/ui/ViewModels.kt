@@ -67,6 +67,10 @@ class TripsViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
+    fun welcomed() {
+        viewModelScope.launch { store.welcome() }
+    }
+
     /** Keeps due flights fresh while the app is on screen. */
     suspend fun keepFresh() {
         store.rememberHome()

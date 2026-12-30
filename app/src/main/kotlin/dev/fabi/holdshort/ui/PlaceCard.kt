@@ -1,5 +1,10 @@
 package dev.fabi.holdshort.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -99,7 +106,8 @@ private fun light(sun: Double, weather: Weather?, metric: Boolean): String {
 /**
  * The sky around an aircraft, by how high the sun stands. Sun, moon and stars stay within [from]..[to] of the width, to
  * keep them from behind text; without [bodies] there are only the colors. [airy] has clouds and a wider glow, for a sky
- * that carries no text at all. Unless [deep], it gets brighter towards the horizon, where the low clouds are.
+ * that carries no text at all. Unless [deep], it gets brighter towards the horizon, where the low clouds are. [wind] is how
+ * far the clouds have moved, from [rememberWind].
  */
 fun Modifier.skyAround(
     sun: Double,
@@ -107,13 +115,16 @@ fun Modifier.skyAround(
     to: Float = 1f,
     bodies: Boolean = true,
     airy: Boolean = false,
-    deep: Boolean = !airy
+    deep: Boolean = !airy,
+    wind: State<Float>? = null,
+    /** How far down sun and clouds may go, for text below them. */
+    down: Float = 1f
 ): Modifier {
     val colors = if (deep) skyColors(sun) else airySky(sun)
     return background(Brush.verticalGradient(listOf(colors.top, colors.bottom))).drawBehind {
         if (!bodies) return@drawBehind
 
-        fun at(x: Float, y: Float) = Offset(size.width * (from + (to - from) * x), size.height * y)
+        fun at(x: Float, y: Float) = Offset(size.width * (from + (to - from) * x), size.height * y * down)
         if (sun < -6) {
             for ((x, y) in STARS) drawCircle(onSky.copy(alpha = 0.7f), 1.2.dp.toPx(), at(x, y))
             moon(at(0.8f, 0.25f), 16.dp.toPx())
@@ -122,9 +133,22 @@ fun Modifier.skyAround(
             val light = lerp(SunColor, onSky, ((sun - 3) / 9).coerceIn(0.0, 0.85).toFloat())
             // From above the horizon at sunrise up to the top at noon.
             glow(at(0.86f, 0.5f - 0.3f * (sun / 35).coerceIn(0.0, 1.0).toFloat()), if (airy) 96.dp.toPx() else 44.dp.toPx(), light)
-            if (airy) for ((x, y, w) in CLOUDS) if (!deep || y < 0.5f) haze(at(x, y), size.width * w)
+            if (airy) for ((x, y, w) in CLOUDS) if (!deep || y < 0.5f) haze(at(blown(x, wind?.value ?: 0f), y), size.width * w)
         }
     }
+}
+
+/** Leaves on the left and comes in again on the right, out of sight both times. */
+private fun blown(x: Float, wind: Float) = (x - wind * SKY_WIDTH + CLOUD_MARGIN).mod(SKY_WIDTH) - CLOUD_MARGIN
+
+private const val CLOUD_MARGIN = 0.4f
+private const val SKY_WIDTH = 1 + 2 * CLOUD_MARGIN
+
+/** Clouds passing by, [fast] in the air. Stands still when animations are switched off on the phone. */
+@Composable
+fun rememberWind(fast: Boolean): State<Float> = key(fast) {
+    val pace = if (fast) Motion.WIND_FAST else Motion.WIND
+    rememberInfiniteTransition(label = "wind").animateFloat(0f, 1f, infiniteRepeatable(tween(pace, easing = LinearEasing)), label = "wind")
 }
 
 /** Middle and width, in parts of the picture: low and off to the sides, where the aircraft leaves room. */

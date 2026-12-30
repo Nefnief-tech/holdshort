@@ -126,8 +126,8 @@ for (const x of ['pointerup', 'pointercancel']) phone.addEventListener(x, () => 
 
 // ---- Playground
 const AIR = [
-  ['Lufthansa', 'LH1112', 'a320_DLH', '#2b62ff'], ['easyJet', 'U28630', 'a319_EZY', '#ff6600'], ['Ryanair', 'FR2741', 'b737_RYR', '#2f6bff'], ['KLM', 'KL1702', 'b787_KLM', '#00a1de'],
-  ['Emirates', 'EK141', 'a380_UAE', '#e0322f'], ['Delta', 'DL108', 'a321_DAL', '#e2435f'], ['Air France', 'AF1300', 'a350_AFR', '#4d7fd6'], ['Any other', 'XY123', 'a320_plain', '#8c8c8c']
+  ['Lufthansa', 'LH1112', 'a320', '#2b62ff'], ['easyJet', 'U28630', 'a319', '#ff6600'], ['Ryanair', 'FR2741', 'b737', '#2f6bff'], ['KLM', 'KL1702', 'b787', '#00a1de'],
+  ['Emirates', 'EK141', 'a380', '#e0322f'], ['Delta', 'DL108', 'a321', '#e2435f'], ['Air France', 'AF1300', 'a350', '#4d7fd6'], ['Any other', 'XY123', 'a320', '#8c8c8c']
 ]
 const ICON = {
   gate: 'M120-120v-80h80v-560q0-33 23.500-56.500T280-840h400q33 0 56.500 23.500T760-760v560h80v80H120Zm160-80h400v-560H280v560Zm160-280q17 0 28.500-11.500T480-520q0-17-11.500-28.500T440-560q-17 0-28.500 11.500T400-520q0 17 11.500 28.500T440-480Z',
@@ -138,9 +138,9 @@ const lateIn = $('#late'), clockIn = $('#clock'), card = $('.card'), put = (s, v
 const by = v => v > 0 ? `${span(v)} late` : v < 0 ? `${-v} min early` : 'on time'
 function play() {
   const [name, ident, pic, colour] = AIR[$('input[name=airline]:checked').value], late = +lateIn.value, now = +clockIn.value, f = flightAt(now, late)
-  const [top, low] = skyAt(sunAt(now)), img = $('.cardsky img'), src = `img/fleet/${pic}_angle.webp`
+  const [top, low] = skyAt(sunAt(now)), img = $('.cardsky img'), src = `img/fleet/${pic}_plain_angle.webp`
   if (!img.src.endsWith(src)) img.src = src
-  img.alt = name === 'Any other' ? 'White aircraft without paint' : `Aircraft of ${name}`
+  img.alt = 'White aircraft'
   $('.cardsky').style.background = `linear-gradient(${top},${low} 60%,color-mix(in srgb,${colour} 26%,#101014))`
   $('.cardsky .sun').style.transform = `translate(0,${clamp((16 - sunAt(now)) / 20) * 150}px)`
   $('.cardbody').style.background = `linear-gradient(color-mix(in srgb,${colour} 26%,#101014),#141414 85%)`

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Holdshort flight tracker</title>
-<meta name="claude:search" content="Website for Holdshort, an Android flight tracker. Scrolling follows one flight from Frankfurt to Madrid: a 3D phone turns and changes screens while an aircraft flies past and the sky goes from noon to night. Below are a playground with delay and time sliders, and a widget you can resize.">
+<meta name="claude:search" content="Website for Holdshort, an Android flight tracker. Scrolling follows one flight from Frankfurt to Madrid: a 3D phone turns and changes screens while an aircraft flies past and the sky goes from noon to night. Below are a playground with delay and time sliders, large airports in 3D to turn, and a widget you can resize.">
 <meta name="description" content="Holdshort is an Android flight tracker that follows your flight from the gate to the baggage belt.">
 <meta name="theme-color" content="#1B5FA8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Cpath fill='%23cf0' d='M8 6h3v20H8zM13 6h3v20h-3zM18 6h3v4h-3zM18 14h3v4h-3zM18 22h3v4h-3zM23 6h3v4h-3zM23 14h3v4h-3zM23 22h3v4h-3z'/%3E%3C/svg%3E">
@@ -23,6 +23,7 @@
   </a>
   <nav aria-label="Page">
     <a href="#try">Try it</a>
+    <a href="#airports">Airports</a>
     <a href="#widgets">Widgets</a>
     <a href="#sources">Sources</a>
     <a href="#get">Get it</a>
@@ -111,6 +112,27 @@
   </div>
 </section>
 
+<section id="airports" class="night">
+  <div class="wrap">
+    <h2>1,127 airports, down to your gate</h2>
+    <p>Open the map at a large airport and it stands there: terminals, jet bridges, taxiway lights, the lines on the ground. Your gate is the yellow one.</p>
+  </div>
+  <div class="field">
+    <img alt="" width="1600" height="900" loading="lazy">
+    <button type="button" class="open">Turn it yourself</button>
+    <p class="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
+  </div>
+  <div class="wrap">
+    <div class="places sizes" role="group" aria-label="Airport"></div>
+    <div class="steer" hidden>
+      <div><label for="turn">Turn</label><input id="turn" type="range" min="-180" max="180" step="1"></div>
+      <div><label for="close">Closer</label><input id="close" type="range" min="13.5" max="17" step="0.05"></div>
+    </div>
+    <p class="hint" aria-live="polite">This is the app's own map. It loads about 1 MB when you start it, from GitHub and OpenFreeMap.</p>
+    <p>The phone loads an airport the first time you look at it and keeps it. All of them are the work of the artists at the <a href="https://gateway.x-plane.com/">X-Plane Scenery Gateway</a>, where anyone can improve one.</p>
+  </div>
+</section>
+
 <section id="widgets" class="apron">
   <div class="wrap two wide">
     <div>
@@ -144,15 +166,16 @@
 <section id="get">
   <div class="ground" aria-hidden="true"><i class="hold"></i><svg class="roller" viewBox="0 0 24 24"><path d="M22.5,12 C22.5,11.2 21.4,10.6 20,10.6 L15.2,10.6 L9.6,2.5 L7.4,2.5 L10.1,10.6 L5.6,10.6 L3.6,8 L2,8 L3.1,12 L2,16 L3.6,16 L5.6,13.4 L10.1,13.4 L7.4,21.5 L9.6,21.5 L15.2,13.4 L20,13.4 C21.4,13.4 22.5,12.8 22.5,12 Z"/></svg></div>
   <div class="wrap">
-    <h2>Passed on by hand</h2>
-    <p>Holdshort isn't in a store. Ask whoever showed you this page for the file, open it on a phone with Android 8 or newer, and add your first flight number.</p>
+    <h2>Take it along</h2>
+    <p>Holdshort isn't in a store. Download the file, open it on a phone with Android 8 or newer, and add your first flight number. It is free software under the GPL.</p>
+    <p class="actions"><a class="main" href="https://github.com/Nefnief-tech/holdshort/releases/latest/download/holdshort.apk">Download for Android</a> <a class="quiet" href="https://github.com/Nefnief-tech/holdshort">See the code</a></p>
   </div>
 </section>
 </main>
 
 <footer><div class="wrap">
   <p>The flights on this page are made up. The screens are the real app. Airline names and liveries belong to the airlines, which have nothing to do with Holdshort.</p>
-  <p>Aircraft models: <a href="https://github.com/flypigJ/flightrace-3d-assets">FlightTrace</a>, from FlightGear and FGMEMBERS work under GPLv2. Map: <a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+  <p>Aircraft models: <a href="https://github.com/flypigJ/flightrace-3d-assets">FlightTrace</a>, from FlightGear and FGMEMBERS work under GPLv2. Map: <a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>. Airports: <a href="https://github.com/Nefnief-tech/holdshort-airports">our copy</a> of X-Plane Scenery Gateway packs, GPL. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
 </div></footer>
 <script src="flight.js"></script>
 <script src="site.js"></script>

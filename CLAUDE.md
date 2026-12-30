@@ -1,10 +1,12 @@
 # Project: Holdshort
 
+Public repository under the GPL 3: nothing private goes in, and what is added has to fit that licence.
+
 Android flight tracker for personal use. There is no backend: the phone calls the providers directly.
 
 ## Layout
 - `core/`: plain Kotlin. Provider clients, reconciliation, poll policy, change detection, UI wording. No Android.
-- `website/`: the public page, plain HTML, CSS and JS, no build step. `flight.js` holds the playground's rules (`node website/flight.js` checks them); keep them like the app's.
+- `website/`: the public page, plain HTML, CSS and JS, no build step. `flight.js` holds the playground's rules (`node website/flight.js` checks them); keep them like the app's. `website/map/` is made by `tools/website_map.sh` from the app's map: change it there, never here.
 - `app/`: Compose UI, Room, DataStore, WorkManager, notifications, maps.
 
 ## Rules

@@ -183,7 +183,7 @@ addEventListener('resize', () => show(size))
 // ---- Airports: a picture until somebody wants to turn one, then the app's own map (map/, made by tools/website_map.sh)
 // lon, lat, zoom, bearing, gate
 const PLACES = [
-  ['Frankfurt', 'EDDF', 8.5655, 50.0494, 15.5, -35, 'A24'], ['New York JFK', 'KJFK', -73.7850, 40.6468, 15.5, -20, '8'], ['London Heathrow', 'EGLL', -0.4560, 51.4712, 15.1, 0],
+  ['London Heathrow', 'EGLL', -0.4560, 51.4687, 15.6, 0, '5'], ['Frankfurt', 'EDDF', 8.5655, 50.0494, 15.5, -35, 'A24'], ['New York JFK', 'KJFK', -73.7850, 40.6468, 15.5, -20, '8'],
   ['Munich', 'EDDM', 11.7860, 48.3540, 15.1, 20], ['Paris CDG', 'LFPG', 2.5680, 49.0040, 15.2, -30], ['Nuremberg', 'EDDN', 11.0765, 49.4952, 16, -20]
 ]
 const field = $('.field'), shot = $('.field img'), open = $('.open'), turnIn = $('#turn'), closeIn = $('#close'), told = $('#airports .hint')
@@ -201,7 +201,7 @@ function visit(i) {
   turnIn.value = bearing; closeIn.value = zoom - (field.clientWidth < 700 ? .8 : 0)
   chart?.show({ lines: [], dots: [], dotColor: '#ffffff', dotRadius: 0, gate: gate && { name: gate, airport: [lon, lat], color: '#FFC800', onColor: '#0A0A0A' } })
   chart?.map.jumpTo({ center: [lon, lat], pitch: 60 })
-  steer()
+  steer(); glide()
 }
 open.addEventListener('click', async () => {
   open.disabled = true; open.textContent = 'Loading the map'
@@ -215,6 +215,8 @@ open.addEventListener('click', async () => {
     // Better a moment longer on the picture than half an airport.
     await near(() => chart.map.getLayer(`${PLACES[spot][1]}-solid`) && chart.map.areTilesLoaded(), 12000)
     field.classList.add('live'); $('.steer').hidden = false; turnIn.focus({ preventScroll: true })
+    // The landing is over and the map lower, so that the sliders fit below it.
+    landing.scrollIntoView({ block: 'start' })
     told.textContent = 'Drag sideways to turn it, or use the sliders.'
   } else {
     frame.remove(); open.disabled = false; open.textContent = 'Try again'
@@ -226,6 +228,48 @@ $$('.places button').forEach((b, i) => b.addEventListener('click', () => visit(i
 field.addEventListener('pointerdown', e => { if (chart && !e.target.closest('a')) { grab = [e.clientX, +turnIn.value]; field.setPointerCapture(e.pointerId) } })
 field.addEventListener('pointermove', e => { if (grab) { turnIn.value = (grab[1] - (e.clientX - grab[0]) * .3 + 540) % 360 - 180; steer() } })
 for (const x of ['pointerup', 'pointercancel']) field.addEventListener(x, () => { grab = null })
+
+// ---- The landing at Heathrow, by scrolling. RUNWAY: where it lies in the picture of 1600 x 900.
+const landing = $('.landing'), lander = $('.lander'), glider = $('.lander canvas'), shade = $('.lander svg'), dust = $('.lander i'), wash = glider.getContext('2d')
+const RUNWAY = 749, DOWN = .66, coming = []
+let flown = -1, gliding = false, painted = -1
+new IntersectionObserver((seen, eye) => {
+  if (!seen[0].isIntersecting) return
+  eye.disconnect()
+  for (let i = calm.matches ? 23 : 0; i < 24; i++) { const im = coming[i] = new Image(); im.src = `img/land/${String(i).padStart(3, '0')}.webp`; im.onload = () => { im.ready = true; painted = -1; glide() } }
+}, { rootMargin: '250% 0px' }).observe(landing)
+// 0 when the picture comes in from below, 1 when the page moves on.
+const wanted = () => { const r = landing.getBoundingClientRect(), from = innerHeight * .55; return calm.matches ? 1 : clamp((from - r.top) / (from + r.height - (innerHeight + field.clientHeight) / 2)) }
+function land(p) {
+  const W = field.clientWidth, H = field.clientHeight, ground = H - (900 - RUNWAY) * Math.max(W / 1600, H / 900)
+  const u = clamp(p / DOWN), roll = clamp((p - DOWN) / (1 - DOWN)), w = clamp(W * .36, 250, 560)
+  const x = W * (roll ? .42 + .2 * (1 - (1 - roll) ** 2) : lerp(-.22, .42, u)), high = H * .52 * (1 - u) ** 1.7
+  // It comes in with its nose up, a little more just before the wheels touch, then the nose comes down.
+  const nose = -(3 + 2.5 * smooth(clamp((u - .7) / .3))) * (1 - smooth(clamp(roll / .4)))
+  lander.style.visibility = spot === 0 && p > 0 ? 'visible' : 'hidden'
+  glider.style.setProperty('--w', `${w}px`)
+  glider.style.transform = `translate(${x - w / 2}px,${ground - high - w * .38}px) rotate(${nose}deg)`
+  const far = high / H, s = w * .8
+  shade.style.width = shade.style.height = `${s}px`
+  shade.style.transform = `translate(${x - s / 2}px,${ground - s / 2}px) scaleY(.47)`
+  shade.style.opacity = lerp(.62, .12, clamp(far * 2.4)); shade.style.filter = `blur(${2 + far * 40}px)`
+  const puff = clamp(roll / .3)
+  dust.style.width = `${w * .5}px`; dust.style.height = `${w * .12}px`; dust.style.opacity = puff && puff < 1 ? .5 * (1 - puff) : 0
+  dust.style.transform = `translate(${W * .42 - w * (.3 + puff * .1)}px,${ground - w * .06}px) scale(${.4 + puff})`
+  const f = Math.round(23 * smooth(clamp(u / .9))), im = coming[f]
+  if (f !== painted && im?.ready) { wash.clearRect(0, 0, 1000, 500); wash.drawImage(im, 0, 0, 1000, 500); painted = f }
+}
+function glide() {
+  if (gliding) return
+  gliding = true
+  requestAnimationFrame(function step() {
+    const to = wanted()
+    flown = flown < 0 || calm.matches || Math.abs(to - flown) < .0006 ? to : lerp(flown, to, .14)
+    land(flown)
+    if (flown === to) gliding = false; else requestAnimationFrame(step)
+  })
+}
+addEventListener('scroll', glide, { passive: true }); addEventListener('resize', glide); calm.addEventListener('change', glide)
 
 // ---- The last plane rolls over the line as you reach the end.
 const get = $('#get'), roller = $('.roller')

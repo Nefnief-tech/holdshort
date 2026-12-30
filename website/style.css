@@ -119,13 +119,22 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 
 /* Large airports: a picture first, then the app's own map in its place */
 #airports p{margin-top:20px}
-.field{position:relative;height:min(78svh,820px);margin-block:44px 26px;overflow:hidden;background:#17181a;touch-action:pan-y}
-.field>img{object-position:38% 50%}
+.landing{--field:min(78svh,820px);margin-block:44px 26px}
+.field{position:relative;height:var(--field);overflow:hidden;background:#17181a;touch-action:pan-y}
+.field>img{object-position:38% 100%}
+/* The plane of the start lands here. The page stands still for it while it does. */
+@media(prefers-reduced-motion:no-preference){.js .landing:not(:has(.live)){--field:100svh;height:210svh}.js .field:not(.live){position:sticky;top:0}}
+.lander{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+.lander>*{position:absolute;left:0;top:0}
+.lander canvas{width:var(--w);height:auto;transform-origin:50% 76%}
+.lander svg{fill:#000}
+.lander i{border-radius:50%;background:radial-gradient(closest-side,#e8ecf2,transparent)}
+.field.live .lander{display:none}
 .field>img,.field iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .field iframe{opacity:0;pointer-events:none;transition:opacity .5s}
 .field.live{cursor:grab;user-select:none}.field.live:active{cursor:grabbing}
 .field.live iframe{opacity:1}
-.open{position:absolute;left:50%;bottom:40px;translate:-50% 0;min-height:52px;padding:0 28px;border:0;border-radius:26px;background:var(--neon);color:var(--black);font-weight:600;cursor:pointer;white-space:nowrap}
+.open{position:absolute;right:clamp(16px,4vw,56px);top:24px;min-height:52px;padding:0 28px;border:0;border-radius:26px;background:var(--neon);color:var(--black);font-weight:600;cursor:pointer;white-space:nowrap}
 .open:disabled{background:var(--white);cursor:progress}
 .field.live .open{display:none}
 #airports .credit{position:absolute;right:0;bottom:0;margin:0;padding:4px 8px;font-size:12px;background:#000a;color:#c9cbd0}
@@ -176,7 +185,7 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px 60px}
   .phone{--w:min(250px,31svh)}
   .two,.two.wide,footer .wrap{grid-template-columns:minmax(0,1fr)}
   .widget button{right:-12px}
-  .field{height:64svh}.steer{grid-template-columns:minmax(0,1fr)}
+  .landing{--field:64svh}.steer{grid-template-columns:minmax(0,1fr)}
   .home{max-width:420px;padding-right:0}
   table{min-width:560px}
 }

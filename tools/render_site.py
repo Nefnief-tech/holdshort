@@ -1,6 +1,6 @@
 """Renders the A320 in Holdshort's own paint for the website: one way round it, frame by frame.
 GPU=OPTIX blender -b --factory-startup -P tools/render_site.py -- a320.f3ds OUTPUT_DIR WIDTH SAMPLES a320_plain.jpg
-FRAMES=0,30 renders only those. Then neon.py on OUTPUT_DIR. Model and licence: see render_aircraft.py, whose setup this uses.
+FRAMES=0,30 renders only those. LANDING=1 renders the landing at the airport. Then neon.py on OUTPUT_DIR. Model and licence: see render_aircraft.py, whose setup this uses.
 """
 import math,os,sys
 here=os.path.dirname(os.path.abspath(__file__)); base=os.path.join(here,'render_aircraft.py')
@@ -37,6 +37,24 @@ for i in range(4):
 nt.links.new(col,b.inputs['Base Color'])
 # A little light of its own keeps the neon neon.
 glow=both(fin,.55); nt.links.new(col,b.inputs['Emission Color']); nt.links.new(glow,b.inputs['Emission Strength'])
+if os.environ.get('LANDING'):
+    # LANDING=1 renders the landing instead: from above like the airport it lands at, turning in until it lies along the runway, with its wheels down.
+    # The model has no landing gear, so these are plain wheels and legs where an A320 has them.
+    low=min(p[2] for p in P); nose=max(p[1] for p in P); ground=low-.65
+    def solid(name,rgb,rough):
+        q=bpy.data.materials.new(name); q.use_nodes=True; n=q.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value=(*rgb,1); n.inputs['Roughness'].default_value=rough; return q
+    tyre,steel=solid('tyre',(.012,.012,.013),.8),solid('steel',(.45,.46,.48),.35)
+    def rod(a,c,r,mat):
+        a,c=Vector(a)*k0,Vector(c)*k0; bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=r*k0,depth=(c-a).length,location=(a+c)/2)
+        o=bpy.context.object; o.rotation_euler=(c-a).to_track_quat('Z','Y').to_euler(); o.data.materials.append(mat)
+    for x,y,r,gap,up in ((3.8,nose-17.7,.58,.46,2.6),(-3.8,nose-17.7,.58,.46,2.6),(0,nose-5.1,.38,.25,2.4)):
+        rod((x,y,ground+r),(x,y,ground+r+up),.13,steel)
+        for s_ in (-1,1):
+            rod((x+s_*gap-.2,y,ground+r),(x+s_*gap+.2,y,ground+r),r,tyre); rod((x+s_*gap-.215,y,ground+r),(x+s_*gap+.215,y,ground+r),r*.5,steel)
+    N_=24; el=math.radians(28); D=92; want=os.environ.get('FRAMES'); want=[int(x) for x in want.split(',')] if want else range(N_)
+    for i in want:
+        az=math.radians(50+40*i/(N_-1)); shot(f'{i:03d}',(D*math.cos(el)*math.sin(az),D*math.cos(el)*math.cos(az),D*math.sin(el)),(0,0,1.2),.5,lens=74)
+    sys.exit()
 N_=72; want=os.environ.get('FRAMES'); want=[int(x) for x in want.split(',')] if want else range(int(os.environ.get('FROM',0)),N_)
 ease=lambda t:t*t*(3-2*t)
 for i in want:

@@ -115,22 +115,18 @@
 <section id="airports" class="night">
   <div class="wrap">
     <h2>1,127 airports, down to your gate</h2>
-    <p>Open the map at a large airport and it stands there: terminals, jet bridges, taxiway lights, the lines on the ground. Your gate is the yellow one.</p>
+    <p>Your gate is the yellow one.</p>
   </div>
   <div class="landing"><div class="field">
     <img alt="" width="1600" height="900" loading="lazy">
     <div class="lander" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22.5,12 C22.5,11.2 21.4,10.6 20,10.6 L15.2,10.6 L9.6,2.5 L7.4,2.5 L10.1,10.6 L5.6,10.6 L3.6,8 L2,8 L3.1,12 L2,16 L3.6,16 L5.6,13.4 L10.1,13.4 L7.4,21.5 L9.6,21.5 L15.2,13.4 L20,13.4 C21.4,13.4 22.5,12.8 22.5,12 Z"/></svg><i></i><canvas width="1000" height="500"></canvas></div>
+    <input id="turn" class="sr" type="range" min="-180" max="180" step="5" aria-label="Turn the map" disabled>
     <button type="button" class="open">Turn it yourself</button>
     <p class="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
   </div></div>
   <div class="wrap">
     <div class="places sizes" role="group" aria-label="Airport"></div>
-    <div class="steer" hidden>
-      <div><label for="turn">Turn</label><input id="turn" type="range" min="-180" max="180" step="1"></div>
-      <div><label for="close">Closer</label><input id="close" type="range" min="13.5" max="17" step="0.05"></div>
-    </div>
-    <p class="hint" aria-live="polite">This is the app's own map. It loads about 1 MB when you start it, from GitHub and OpenFreeMap.</p>
-    <p>The phone loads an airport the first time you look at it and keeps it. All of them are the work of the artists at the <a href="https://gateway.x-plane.com/">X-Plane Scenery Gateway</a>, where anyone can improve one.</p>
+    <p class="hint" aria-live="polite"></p>
   </div>
 </section>
 
@@ -176,7 +172,7 @@
 
 <footer><div class="wrap">
   <p>The flights on this page are made up. The screens are the real app. Airline names and liveries belong to the airlines, which have nothing to do with Holdshort.</p>
-  <p>Aircraft models: <a href="https://github.com/flypigJ/flightrace-3d-assets">FlightTrace</a>, from FlightGear and FGMEMBERS work under GPLv2. Map: <a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>. Airports: <a href="https://github.com/Nefnief-tech/holdshort-airports">our copy</a> of X-Plane Scenery Gateway packs, GPL. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+  <p>Aircraft models: <a href="https://github.com/flypigJ/flightrace-3d-assets">FlightTrace</a>, from FlightGear and FGMEMBERS work under GPLv2. Map: <a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>. Airports: <a href="https://github.com/Nefnief-tech/holdshort-airports">our copy</a> of packs by the artists of the <a href="https://gateway.x-plane.com/">X-Plane Scenery Gateway</a>, GPL. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
 </div></footer>
 <script src="flight.js"></script>
 <script src="site.js"></script>

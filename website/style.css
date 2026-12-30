@@ -118,6 +118,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .mini.gone::after{opacity:0}
 
 /* Large airports: a picture first, then the app's own map in its place */
+#airports{padding-block:clamp(56px,8vw,110px) clamp(40px,5vw,72px)}
 #airports p{margin-top:20px}
 .landing{--field:min(78svh,820px);margin-block:44px 26px}
 .field{position:relative;height:var(--field);overflow:hidden;background:#17181a;touch-action:pan-y}
@@ -142,8 +143,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 #airports .places{margin-top:0}
 .night .sizes button{background:#22264a}.night .sizes button:hover{background:#2f3564}
 .night .sizes button[aria-pressed=true]{background:var(--white);color:var(--black)}
-.steer{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:10px 40px;margin-top:22px}
-.steer[hidden]{display:none}
+.field:has(#turn:focus-visible){outline:3px solid var(--neon);outline-offset:-3px}
+#airports .places{justify-content:center}
+#airports .hint{margin:18px auto 0;text-align:center;min-height:1.55em}
 
 .apron{background:var(--apron);color:var(--ink);color-scheme:light}
 .apron :focus-visible{outline-color:var(--ink)}
@@ -185,12 +187,12 @@ footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px 60px}
   .phone{--w:min(250px,31svh)}
   .two,.two.wide,footer .wrap{grid-template-columns:minmax(0,1fr)}
   .widget button{right:-12px}
-  .landing{--field:64svh}.steer{grid-template-columns:minmax(0,1fr)}
+  .landing{--field:64svh}#airports .places{gap:6px}#airports .places button{padding:0 12px}
   .home{max-width:420px;padding-right:0}
   table{min-width:560px}
 }
 /* Without scripts: the story as text, the first screens as they are. */
 html:not(.js) .stage{height:auto;overflow:visible;padding-block:110px 40px}
 html:not(.js) .beats article{position:static;margin:0 auto 40px;width:min(680px,90%)}
-html:not(.js) :is(.scene,.plane,.track,#try,.home,.field,.places,.steer,#airports .hint){display:none}
+html:not(.js) :is(.scene,.plane,.track,#try,.home,.field,.places,#airports .hint){display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

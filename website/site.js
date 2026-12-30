@@ -183,25 +183,21 @@ addEventListener('resize', () => show(size))
 // ---- Airports: a picture until somebody wants to turn one, then the app's own map (map/, made by tools/website_map.sh)
 // lon, lat, zoom, bearing, gate
 const PLACES = [
-  ['London Heathrow', 'EGLL', -0.4560, 51.4687, 15.6, 0, '5'], ['Frankfurt', 'EDDF', 8.5655, 50.0494, 15.5, -35, 'A24'], ['New York JFK', 'KJFK', -73.7850, 40.6468, 15.5, -20, '8'],
-  ['Munich', 'EDDM', 11.7860, 48.3540, 15.1, 20], ['Paris CDG', 'LFPG', 2.5680, 49.0040, 15.2, -30], ['Nuremberg', 'EDDN', 11.0765, 49.4952, 16, -20]
+  ['London', 'EGLL', -0.4560, 51.4687, 15.6, 0, '5'], ['Frankfurt', 'EDDF', 8.5655, 50.0494, 15.5, -35, 'A24'],
+  ['New York', 'KJFK', -73.7850, 40.6468, 15.5, -20, '8'], ['Paris', 'LFPG', 2.5680, 49.0040, 15.2, -30, 'D55']
 ]
-const field = $('.field'), shot = $('.field img'), open = $('.open'), turnIn = $('#turn'), closeIn = $('#close'), told = $('#airports .hint')
+const field = $('.field'), shot = $('.field img'), open = $('.open'), turnIn = $('#turn'), told = $('#airports .hint')
 let spot = 0, chart = null, grab = null
 $('.places').innerHTML = PLACES.map(([n]) => `<button type="button">${n}</button>`).join('')
 const near = async (ready, ms) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 100))) if (ready()) return true; return false }
-function steer() {
-  for (const r of [turnIn, closeIn]) r.style.setProperty('--at', `${(r.value - r.min) / (r.max - r.min) * 100}%`)
-  chart?.map.jumpTo({ bearing: +turnIn.value, zoom: +closeIn.value })
-}
+const steer = to => { chart?.map.jumpTo({ bearing: to }); turnIn.value = to }
 function visit(i) {
   spot = i; const [name, icao, lon, lat, zoom, bearing, gate] = PLACES[i]
   $$('.places button').forEach((b, k) => b.setAttribute('aria-pressed', k === i))
   shot.src = `img/airport_${icao}.webp`; shot.alt = `${name} airport in 3D on the map of the app`
-  turnIn.value = bearing; closeIn.value = zoom - (field.clientWidth < 700 ? .8 : 0)
   chart?.show({ lines: [], dots: [], dotColor: '#ffffff', dotRadius: 0, gate: gate && { name: gate, airport: [lon, lat], color: '#FFC800', onColor: '#0A0A0A' } })
-  chart?.map.jumpTo({ center: [lon, lat], pitch: 60 })
-  steer(); glide()
+  chart?.map.jumpTo({ center: [lon, lat], zoom: zoom - (field.clientWidth < 700 ? .8 : 0), pitch: 60 })
+  steer(bearing); glide()
 }
 open.addEventListener('click', async () => {
   open.disabled = true; open.textContent = 'Loading the map'
@@ -214,19 +210,19 @@ open.addEventListener('click', async () => {
     visit(spot); chart.document.getElementById('solid').click(); visit(spot)
     // Better a moment longer on the picture than half an airport.
     await near(() => chart.map.getLayer(`${PLACES[spot][1]}-solid`) && chart.map.areTilesLoaded(), 12000)
-    field.classList.add('live'); $('.steer').hidden = false; turnIn.focus({ preventScroll: true })
-    // The landing is over and the map lower, so that the sliders fit below it.
+    field.classList.add('live'); turnIn.disabled = false; turnIn.focus({ preventScroll: true })
+    // The landing is over and the map lower, so that the airports fit below it.
     landing.scrollIntoView({ block: 'start' })
-    told.textContent = 'Drag sideways to turn it, or use the sliders.'
+    told.textContent = 'Drag to turn it'
   } else {
     frame.remove(); open.disabled = false; open.textContent = 'Try again'
     told.textContent = "The map didn't load. It needs a connection and a browser with WebGL 2."
   }
 })
-for (const r of [turnIn, closeIn]) r.addEventListener('input', steer)
+turnIn.addEventListener('input', () => steer(+turnIn.value))
 $$('.places button').forEach((b, i) => b.addEventListener('click', () => visit(i)))
-field.addEventListener('pointerdown', e => { if (chart && !e.target.closest('a')) { grab = [e.clientX, +turnIn.value]; field.setPointerCapture(e.pointerId) } })
-field.addEventListener('pointermove', e => { if (grab) { turnIn.value = (grab[1] - (e.clientX - grab[0]) * .3 + 540) % 360 - 180; steer() } })
+field.addEventListener('pointerdown', e => { if (chart && !e.target.closest('a')) { grab = [e.clientX, chart.map.getBearing()]; field.setPointerCapture(e.pointerId) } })
+field.addEventListener('pointermove', e => { if (grab) steer((grab[1] - (e.clientX - grab[0]) * .3 + 540) % 360 - 180) })
 for (const x of ['pointerup', 'pointercancel']) field.addEventListener(x, () => { grab = null })
 
 // ---- The landing at Heathrow, by scrolling. RUNWAY: where it lies in the picture of 1600 x 900.

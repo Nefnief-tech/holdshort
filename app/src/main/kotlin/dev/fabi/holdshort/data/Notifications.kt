@@ -1,6 +1,7 @@
 package dev.fabi.holdshort.data
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -54,14 +55,16 @@ import kotlinx.coroutines.sync.withLock
 const val EXTRA_FLIGHT_ID = "flight"
 private const val LIVE = "live"
 
-/** What all notifications about a flight share: its color, and that a tap opens it. */
-private fun Context.flightNotification(flight: Flight, channel: String, @DrawableRes icon: Int): NotificationCompat.Builder {
+private fun Context.accent(): Int {
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    return NotificationCompat.Builder(this, channel)
-        .setSmallIcon(icon)
-        .setColor((if (night) DarkColors else LightColors).accent.toArgb())
-        .setContentIntent(openApp(flight))
+    return (if (night) DarkColors else LightColors).accent.toArgb()
 }
+
+/** What all notifications about a flight share: its color, and that a tap opens it. */
+private fun Context.flightNotification(flight: Flight, channel: String, @DrawableRes icon: Int) = NotificationCompat.Builder(this, channel)
+    .setSmallIcon(icon)
+    .setColor(accent())
+    .setContentIntent(openApp(flight))
 
 private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -99,6 +102,7 @@ class Notifier @Inject constructor(@param:ApplicationContext private val context
     }
 
     /** News that arrives together is one notification: the most important first, the rest below. */
+    @SuppressLint("MissingPermission") // mayNotify asks.
     fun announce(flight: Flight, changes: List<Change>) {
         val first = changes.firstOrNull() ?: return
         if (!context.mayNotify()) return
@@ -149,6 +153,7 @@ class LiveFlight @Inject constructor(
         manager.createNotificationChannel(channel)
     }
 
+    @SuppressLint("MissingPermission") // mayNotify asks.
     suspend fun update(): Unit = lock.withLock {
         val now = clock.instant()
         val all = repository.flights.first()
@@ -186,7 +191,7 @@ class LiveFlight @Inject constructor(
             FLAGS
         )
         val builder = context.flightNotification(flight, LIVE, R.drawable.ic_plane)
-        val color = builder.color
+        val color = context.accent()
         val track = NotificationCompat.ProgressStyle()
             .setProgressSegments(
                 listOf(LIVE_HOLD, LIVE_LENGTH - LIVE_HOLD).map {

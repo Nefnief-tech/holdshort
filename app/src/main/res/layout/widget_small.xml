@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_card"
+    android:backgroundTint="#00000000"
+    android:clipToOutline="true">
+    <ImageView
+        android:id="@+id/card"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_card" />
+    <ImageView
+        android:id="@+id/wash"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_wash" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:id="@+id/top"
+            android:minHeight="24dp">
+            <ImageView
+                android:id="@+id/airline"
+                android:layout_width="4dp"
+                android:layout_height="14dp"
+                android:importantForAccessibility="no"
+                android:layout_marginEnd="8dp"
+                android:src="@drawable/widget_pill"
+                android:scaleType="fitXY" />
+            <TextView
+                android:id="@+id/ident"
+                style="@style/WidgetText"
+                android:layout_width="0dp"
+                android:layout_weight="1" />
+            <RelativeLayout
+                android:id="@+id/sign"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp">
+                <ImageView
+                    android:id="@+id/sign_fill"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:importantForAccessibility="no"
+                    android:layout_alignStart="@+id/sign_row"
+                    android:layout_alignEnd="@+id/sign_row"
+                    android:layout_alignTop="@+id/sign_row"
+                    android:layout_alignBottom="@+id/sign_row"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_sign" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:id="@+id/sign_row"
+                    android:paddingHorizontal="8dp"
+                    android:minHeight="24dp">
+                    <ImageView
+                        android:id="@+id/sign_icon"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        android:id="@+id/sign_text"
+                        style="@style/WidgetText"
+                        android:layout_marginStart="4dp" />
+                </LinearLayout>
+            </RelativeLayout>
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <TextView
+            android:id="@+id/time"
+            style="@style/WidgetText.Time" />
+        <TextView
+            android:id="@+id/moment"
+            style="@style/WidgetText"
+            android:layout_marginTop="2dp" />
+        <ImageView
+            android:id="@+id/track"
+            android:layout_width="match_parent"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:layout_marginTop="4dp"
+            android:scaleType="fitStart" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:id="@+id/bottom"
+            android:layout_marginTop="6dp">
+            <ImageView
+                android:id="@+id/state_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:layout_marginEnd="6dp" />
+            <TextView
+                android:id="@+id/note"
+                style="@style/WidgetText"
+                android:layout_width="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

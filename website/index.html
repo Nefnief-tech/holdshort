@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holdshort flight tracker</title>
+<meta name="claude:search" content="Website for Holdshort, an Android flight tracker. Scrolling follows one flight from Frankfurt to Madrid: a 3D phone turns and changes screens while an aircraft flies past and the sky goes from noon to night. Below are a playground with delay and time sliders, and a widget you can resize.">
+<meta name="description" content="Holdshort is an Android flight tracker that follows your flight from the gate to the baggage belt.">
+<meta name="theme-color" content="#1B5FA8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Cpath fill='%23cf0' d='M8 6h3v20H8zM13 6h3v20h-3zM18 6h3v4h-3zM18 14h3v4h-3zM18 22h3v4h-3zM23 6h3v4h-3zM23 14h3v4h-3zM23 22h3v4h-3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = 'js'</script>
+</head>
+<body>
+<a class="skip" href="#try">Skip the flight</a>
+
+<header>
+  <a class="brand" href="#flight" aria-label="Holdshort, back to the start">
+    <svg viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0h3v20H0zM5 0h3v20H5zM10 0h3v4h-3zM10 8h3v4h-3zM10 16h3v4h-3zM15 0h3v4h-3zM15 8h3v4h-3zM15 16h3v4h-3z"/></svg>
+    Holdshort
+  </a>
+  <nav aria-label="Page">
+    <a href="#try">Try it</a>
+    <a href="#widgets">Widgets</a>
+    <a href="#sources">Sources</a>
+    <a href="#get">Get it</a>
+  </nav>
+</header>
+
+<main>
+<section id="flight" aria-label="One flight, from gate to belt">
+  <div class="stage">
+    <div class="sky" aria-hidden="true"><i class="sun"></i></div>
+    <div class="clouds" aria-hidden="true"></div>
+    <div class="beats">
+      <article>
+        <h1>Your flight, from gate to belt</h1>
+        <p>Holdshort is a flight tracker for Android. Scroll to fly LH1112 from Frankfurt to Madrid with it.</p>
+        <p class="actions"><a class="main" href="#boarding" data-stop="1">Start the flight</a> <a class="quiet" href="#try">Skip to the playground</a></p>
+      </article>
+      <article>
+        <h2>Late, and you know at once</h2>
+        <p>A delay gets the strongest mark on the page and is written out in minutes. The yellow sign is your gate, in the colours you follow through the airport anyway.</p>
+      </article>
+      <article>
+        <h2>Your plane is still in the air</h2>
+        <p>From 12 hours before departure, Holdshort looks for the exact aircraft that will fly you. This one is on its way in from Madrid, 622 km out.</p>
+      </article>
+      <article>
+        <h2>22 minutes. Time to walk to B12</h2>
+        <p>The next thing you need always stands first. If the gate moves while you're in the café, your phone tells you in one line.</p>
+      </article>
+      <article>
+        <h2>It holds short, like every plane</h2>
+        <p>Two solid lines and two dashed ones mark where a taxiway meets the runway. Pilots stop there until they are cleared. The app is named after that line, and its little plane waits behind it until yours takes off.</p>
+      </article>
+      <article>
+        <h2>Then it rolls over the line</h2>
+        <p>Takeoff is heard from the aircraft's own radio signal. The phone gives a short buzz, and the line begins to fill.</p>
+      </article>
+      <article>
+        <h2>Follow it across the map</h2>
+        <p>While the map is open, Holdshort asks for a new position every second. When nobody hears the aircraft, it says so and marks the position as estimated.</p>
+      </article>
+      <article>
+        <h2>Belt 14</h2>
+        <p>On the ground the sign swaps the gate for the baggage belt. Everything about the flight you just left moves down the page.</p>
+      </article>
+      <article>
+        <h2>Keep the ticket</h2>
+        <p>Every flight you've tracked stays as a ticket, painted in the sky it landed in: 1,419 km, 31 minutes late, at sunset.</p>
+      </article>
+    </div>
+    <canvas class="plane" width="1200" height="600" aria-hidden="true"></canvas>
+    <div class="scene">
+      <div class="phone" role="img" aria-label="Phone showing the Holdshort app"><div class="body"></div><div class="screen"></div></div>
+    </div>
+    <nav class="track" aria-label="Moments of the flight"><i class="line"><b></b></i><svg class="marker" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5,12 C22.5,11.2 21.4,10.6 20,10.6 L15.2,10.6 L9.6,2.5 L7.4,2.5 L10.1,10.6 L5.6,10.6 L3.6,8 L2,8 L3.1,12 L2,16 L3.6,16 L5.6,13.4 L10.1,13.4 L7.4,21.5 L9.6,21.5 L15.2,13.4 L20,13.4 C21.4,13.4 22.5,12.8 22.5,12 Z"/></svg></nav>
+  </div>
+</section>
+
+<section id="try" class="night">
+  <div class="wrap two">
+    <div>
+      <h2>Make it late</h2>
+      <p>Pick an airline, push the departure back and move the clock. The card follows the same rules as the app.</p>
+      <form>
+        <fieldset><legend>Airline</legend><div class="airlines"></div></fieldset>
+        <label for="late">Departure <output id="lateOut" for="late"></output></label>
+        <input id="late" type="range" min="-10" max="120" step="5" value="35">
+        <label for="clock">Time now <output id="clockOut" for="clock"></output></label>
+        <input id="clock" type="range" min="660" max="1200" step="1" value="780">
+      </form>
+      <p class="hint">A made-up flight, scheduled 14:35 to 17:15.</p>
+    </div>
+    <div>
+      <div class="note" aria-live="polite"><svg viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0h3v20H0zM5 0h3v20H5zM10 0h3v4h-3zM10 8h3v4h-3zM10 16h3v4h-3zM15 0h3v4h-3zM15 8h3v4h-3zM15 16h3v4h-3z"/></svg><p></p></div>
+      <div class="card">
+        <div class="cardsky"><i class="sun"></i><img alt="" width="1100" height="605"></div>
+        <div class="cardbody">
+          <div class="row"><span class="chip"></span><span class="ident"></span></div>
+          <div class="row"><h3></h3><span class="sign"></span></div>
+          <p class="delta"></p>
+          <div class="times"><div><b class="out"></b><span>Frankfurt am Main FRA</span><small class="outWas"></small></div><div><b class="in"></b><span>Madrid MAD</span><small class="inWas"></small></div></div>
+          <div class="mini"><i class="line"><b></b></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5,12 C22.5,11.2 21.4,10.6 20,10.6 L15.2,10.6 L9.6,2.5 L7.4,2.5 L10.1,10.6 L5.6,10.6 L3.6,8 L2,8 L3.1,12 L2,16 L3.6,16 L5.6,13.4 L10.1,13.4 L7.4,21.5 L9.6,21.5 L15.2,13.4 L20,13.4 C21.4,13.4 22.5,12.8 22.5,12 Z"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="widgets" class="apron">
+  <div class="wrap two wide">
+    <div>
+      <h2>On the home screen, in any size</h2>
+      <p>Drag the corner. The widget draws itself for the space you give it: a small one keeps the time and the gate, a large one adds the plane and your next flights.</p>
+      <div class="sizes" role="group" aria-label="Widget size"></div>
+    </div>
+    <div class="home"><div class="widget"><img alt=""><button type="button" aria-label="Resize the widget. Use the arrow keys."></button></div></div>
+  </div>
+</section>
+
+<section id="sources" class="apron">
+  <div class="wrap">
+    <h2>Works without a key. Knows more with one</h2>
+    <p>There is no Holdshort account and no Holdshort server. Your phone asks the flight data services itself, one at a time, and shows who said what.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">What you see</th><th scope="col">No key</th><th scope="col">With your own key</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Live position on the map</th><td>Yes, where a receiver hears it</td><td>Yes, where a receiver hears it</td></tr>
+        <tr><th scope="row">Takeoff and landing</th><td>Heard from the aircraft</td><td>Heard, and confirmed by a source</td></tr>
+        <tr><th scope="row">Times</th><td>Estimates, always labelled</td><td>Scheduled, expected and actual</td></tr>
+        <tr><th scope="row">Delays and cancellations</th><td>No</td><td>Yes, with alerts</td></tr>
+        <tr><th scope="row">Gate, terminal and belt</th><td>No</td><td>Yes, once announced</td></tr>
+        <tr><th scope="row">Weather and local time</th><td>Yes</td><td>Yes</td></tr>
+      </tbody>
+    </table></div>
+    <p>Keys from FlightAware, SkyLink, AeroDataBox and Aviationstack work. They stay on your phone, and the next service is only asked when the one before can't answer.</p>
+  </div>
+</section>
+
+<section id="get">
+  <div class="ground" aria-hidden="true"><i class="hold"></i><svg class="roller" viewBox="0 0 24 24"><path d="M22.5,12 C22.5,11.2 21.4,10.6 20,10.6 L15.2,10.6 L9.6,2.5 L7.4,2.5 L10.1,10.6 L5.6,10.6 L3.6,8 L2,8 L3.1,12 L2,16 L3.6,16 L5.6,13.4 L10.1,13.4 L7.4,21.5 L9.6,21.5 L15.2,13.4 L20,13.4 C21.4,13.4 22.5,12.8 22.5,12 Z"/></svg></div>
+  <div class="wrap">
+    <h2>Passed on by hand</h2>
+    <p>Holdshort isn't in a store. Ask whoever showed you this page for the file, open it on a phone with Android 8 or newer, and add your first flight number.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>The flights on this page are made up. The screens are the real app. Airline names and liveries belong to the airlines, which have nothing to do with Holdshort.</p>
+  <p>Aircraft models: <a href="https://github.com/flypigJ/flightrace-3d-assets">FlightTrace</a>, from FlightGear and FGMEMBERS work under GPLv2. Map: © <a href="https://www.mapbox.com/about/maps/">Mapbox</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+</div></footer>
+<script src="flight.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

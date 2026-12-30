@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later say how round widgets are; before that they are as round as the cards in the app. -->
+    <dimen name="widget_radius">24dp</dimen>
+    <string name="widget_name">Next flight</string>
+    <string name="widget_description">See how your next flight is doing and where to go.</string>
+    <!-- Widgets can't use the app's own font. Colors are set in WidgetViews.kt. -->
+    <style name="WidgetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="WidgetText.Title"><item name="android:textSize">18sp</item></style>
+    <style name="WidgetText.Time"><item name="android:textSize">28sp</item></style>
+</resources>

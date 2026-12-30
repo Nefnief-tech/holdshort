@@ -1,0 +1,11 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+.env
+local.properties
+*.jks
+*.apk
+google-services.json
+holdshort-airports/
+__pycache__/

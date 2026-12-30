@@ -51,7 +51,6 @@ internal fun withEnv(saved: Settings, env: String): Settings {
             openSkySecret = value("OPENSKY_CLIENT_SECRET", saved.keys.openSkySecret),
             skylink = value("SKYLINK_KEY", saved.keys.skylink),
             aeroDataBox = value("AERODATABOX_KEY", saved.keys.aeroDataBox)
-        ),
-        mapboxToken = value("MAPBOX_TOKEN", saved.mapboxToken)
+        )
     )
 }

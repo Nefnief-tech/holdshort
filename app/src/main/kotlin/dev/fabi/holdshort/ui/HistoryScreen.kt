@@ -42,19 +42,17 @@ fun HistoryScreen(vm: TripsViewModel, onBack: () -> Unit, onGlobe: () -> Unit, o
     Screen("History", onBack, large = true) { padding ->
         val past = all?.filter { isPast(it, now) }
         val routes = remember(past) { routesOf(past.orEmpty()) }
-        val globe: (@Composable () -> Unit)? = settings?.takeIf { routes.isNotEmpty() }?.let { s ->
-            { Globe(routes, s.mapbox, onGlobe) }
-        }
+        val globe: (@Composable () -> Unit)? = if (routes.isEmpty()) null else ({ Globe(routes, onGlobe) })
         HistoryList(past, now, settings?.metric != false, Modifier.padding(padding), globe, onOpen)
     }
 }
 
 /** Stands still, so that the page scrolls; a tap opens the one to turn. */
 @Composable
-private fun Globe(routes: List<Flight>, mapbox: String?, onOpen: () -> Unit) {
+private fun Globe(routes: List<Flight>, onOpen: () -> Unit) {
     val label = if (routes.size == 1) "Globe with your route" else "Globe with your ${routes.size} routes"
     Box(Modifier.fillMaxWidth().height(320.dp)) {
-        RoutesGlobe(routes, mapbox, Modifier.fillMaxSize(), whole = true)
+        RoutesGlobe(routes, Modifier.fillMaxSize(), whole = true)
         Box(
             Modifier.fillMaxSize()
                 .clickable(onClickLabel = "Open the globe", role = Role.Button, onClick = onOpen)

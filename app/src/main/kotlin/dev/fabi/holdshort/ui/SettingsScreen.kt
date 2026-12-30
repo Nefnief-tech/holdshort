@@ -135,13 +135,6 @@ private enum class Service(
             key("Client ID", { it.openSkyId }) { copy(openSkyId = it) },
             key("Client secret", { it.openSkySecret }) { copy(openSkySecret = it) }
         )
-    ),
-    MAPBOX(
-        "Mapbox",
-        "Another map",
-        "Can replace the free map, with the switch at the top of Settings. It needs a free public token, which starts with pk.",
-        "https://account.mapbox.com/access-tokens/",
-        listOf(KeyField("Public token", { it.mapboxToken }) { copy(mapboxToken = it) })
     );
 
     fun ready(s: Settings) = keys.all { it.get(s).isNotBlank() }
@@ -197,11 +190,6 @@ fun SettingsContent(
     Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(28.dp)) {
         Group(
             { ToggleRow("Metric units", saved.metric) { onSave(saved.copy(metric = it)) } },
-            {
-                val able = saved.mapboxToken.isNotBlank()
-                val detail = if (able) "Instead of the free map" else "Needs a token, under Services"
-                ToggleRow("Mapbox maps", saved.mapbox != null, detail, able) { onSave(saved.copy(useMapbox = it)) }
-            },
             { GroupRow("Home time", placeOf(saved.homeZone)) { home = true } },
             { ToggleRow("Live flight", saved.live, "On the lock screen, from 3 h before departure") { onSave(saved.copy(live = it)) } },
             { GroupRow("Widgets", detail = "What they show, and adding one") { widgets = true } },
@@ -369,7 +357,7 @@ private fun AboutSheet(about: About, onDismiss: () -> Unit) {
                 "OurAirports. In detail, by the artists of the X-Plane Scenery Gateway (GPLv2 or later), listed at " +
                 "github.com/Nefnief-tech/holdshort-airports. " +
                 "Anyone can improve them at gateway.x-plane.com.",
-            "Maps" to "Mapbox, or MapLibre (BSD) with OpenFreeMap © OpenMapTiles. Data from OpenStreetMap contributors",
+            "Maps" to "MapLibre (BSD) with OpenFreeMap © OpenMapTiles. Data from OpenStreetMap contributors",
             "Aircraft" to "Rendered from FlightTrace models, based on FlightGear and FGMEMBERS work (GPLv2). " +
                 "Airline names and logos belong to the airlines."
         )
@@ -378,7 +366,7 @@ private fun AboutSheet(about: About, onDismiss: () -> Unit) {
             "No account, no server" to "Flights and keys are stored only on this phone.",
             "What the services see" to
                 "The flight numbers, aircraft and airports you look up. GitHub sees which airports you view up close.",
-            "Mapbox" to "May collect data about how the map is used. The free map only sees which parts of it you open."
+            "Maps" to "OpenFreeMap sees which parts of the map you open."
         )
     }
     HoldSheet(if (about == About.SOURCES) "Data and credits" else "Privacy", onDismiss) {

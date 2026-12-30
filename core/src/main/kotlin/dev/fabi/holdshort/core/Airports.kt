@@ -66,14 +66,6 @@ fun greatCircle(a: Airport, b: Airport, steps: Int = 64): List<Pair<Double, Doub
     }
 }
 
-/** On the way from [a] to [b], turning the short way round. [t] runs from 0 to 1. */
-fun between(a: AircraftPosition, b: AircraftPosition, t: Double): AircraftPosition {
-    fun turn(from: Double, to: Double) = (to - from + 540).mod(360.0) - 180
-    val heading = if (a.heading != null && b.heading != null) (a.heading + turn(a.heading, b.heading) * t).mod(360.0) else b.heading
-    val lon = (a.lon + turn(a.lon, b.lon) * t + 540).mod(360.0) - 180
-    return b.copy(lat = a.lat + (b.lat - a.lat) * t, lon = lon, heading = heading)
-}
-
 /** The flown flights, one for each pair of airports, the latest of them. */
 fun routesOf(flights: List<Flight>): List<Flight> = flights.filter { it.status.value.down && distanceKm(it.origin, it.destination) != null }
     .sortedByDescending { it.date }

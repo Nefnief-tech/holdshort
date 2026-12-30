@@ -13,5 +13,5 @@ Built: provider clients, reconciliation, budgets, adaptive polling, alerts, Trip
 
 ## Open
 - Fixtures follow the published schemas. Replace them with recorded responses.
-- Keyless mode was checked live (AF1448, CDG to BCN, December 2026). FlightAware, Aviationstack and a real Mapbox token were not.
+- Keyless mode was checked live (AF1448, CDG to BCN, December 2026). FlightAware and Aviationstack were not.
 - Release builds are signed with the debug key.

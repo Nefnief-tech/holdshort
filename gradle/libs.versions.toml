@@ -16,7 +16,6 @@ retrofit = "3.0.0"
 okhttp = "5.5.1"
 serialization = "1.13.0"
 coroutines = "1.11.0"
-mapbox = "11.37.1"
 roborazzi = "1.84.0"
 robolectric = "4.18.1"
 detekt = "2.0.0-alpha.8"
@@ -49,8 +48,6 @@ hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hil
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "androidxHilt" }
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "androidxHilt" }
 androidx-hilt-navigation = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "androidxHilt" }
-mapbox-maps = { module = "com.mapbox.maps:android-ndk27", version.ref = "mapbox" }
-mapbox-compose = { module = "com.mapbox.extension:maps-compose-ndk27", version.ref = "mapbox" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }

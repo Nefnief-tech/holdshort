@@ -62,15 +62,6 @@ class GroundTest {
         assertNull(sunAround(f.copy(origin = f.origin.copy(lat = null)), early))
     }
 
-    @Test fun `gliding turns the short way, over north and the date line too`() {
-        val a = AircraftPosition(10.0, 179.0, 0, 0, 350.0, DEPARTS, Provider.ADSB_LOL)
-        val b = a.copy(lat = 12.0, lon = -179.0, heading = 10.0)
-        val half = between(a, b, 0.5)
-        assertEquals(listOf(11.0, 0.0), listOf(half.lat, half.heading))
-        assertEquals(180.0, kotlin.math.abs(half.lon))
-        assertEquals(b, between(a, b, 1.0))
-    }
-
     @Test fun `the globe shows each route once and turns to the middle of them`() {
         val there = flight(FlightStatus.ARRIVED)
         val back = there.copy(ident = "IB1", date = "2026-12-28", origin = there.destination, destination = there.origin)

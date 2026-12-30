@@ -8,19 +8,18 @@ import org.junit.Test
 
 class KeyImportTest {
     @Test fun `env fills keys and leaves the rest alone`() {
-        val saved = Settings(ApiKeys(aeroApi = "old", openSkyId = "id"), mapboxToken = "pk.old", metric = false)
+        val saved = Settings(ApiKeys(aeroApi = "old", openSkyId = "id"), metric = false)
         val env = listOf(
             "# keys",
             "FLIGHTAWARE_KEY=",
             "AVIATIONSTACK_KEY = abc ",
             """OPENSKY_CLIENT_SECRET="a=b" """,
-            "MAPBOX_TOKEN='pk.new'",
-            "SKYLINK_KEY=sky",
+            "SKYLINK_KEY='sky'",
             "AERODATABOX_KEY=box",
             "OTHER=x"
         ).joinToString("\n")
         assertEquals(
-            Settings(ApiKeys("old", "abc", "id", "a=b", "sky", "box"), mapboxToken = "pk.new", metric = false),
+            Settings(ApiKeys("old", "abc", "id", "a=b", "sky", "box"), metric = false),
             withEnv(saved, env)
         )
     }

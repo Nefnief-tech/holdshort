@@ -16,9 +16,9 @@ android {
         applicationId = "dev.fabi.holdshort"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
-        // Mapbox ships large native libraries; phones are arm64, the emulator is x86_64.
+        versionCode = 2
+        versionName = "0.2.0"
+        // Phones are arm64, the emulator is x86_64.
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -72,8 +72,6 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     implementation(libs.androidx.hilt.navigation)
     ksp(libs.androidx.hilt.compiler)
-    implementation(libs.mapbox.maps)
-    implementation(libs.mapbox.compose)
     debugImplementation(libs.compose.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(kotlin("test-junit"))

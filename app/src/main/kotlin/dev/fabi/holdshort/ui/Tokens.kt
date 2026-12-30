@@ -122,9 +122,6 @@ object Radius {
 }
 
 object Motion {
-    /** From one heard position to the next, at least and at most: as long as they are apart. */
-    val GLIDE = 1_000L..5_000L
-
     /** Things that leave go quicker than things that arrive. */
     const val EXIT = 90
     const val SHORT = 200

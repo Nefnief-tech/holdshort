@@ -116,7 +116,7 @@ fun DetailScreen(vm: FlightViewModel, onBack: () -> Unit, onOpen: (String) -> Un
             flight?.let { f ->
                 val located = airborne != null || live.position != null || live.trail.isNotEmpty()
                 val map: (@Composable () -> Unit)? = settings?.takeIf { located }?.let { s ->
-                    { FlightMap(f, live, now, s.mapbox, interactive = false, Modifier.fillMaxSize()) }
+                    { FlightMap(f, live, now, interactive = false, Modifier.fillMaxSize()) }
                 }
                 val metric = settings?.metric != false
                 DetailContent(

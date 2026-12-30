@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.viewinterop.AndroidView
-import com.mapbox.geojson.Point
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -128,7 +127,7 @@ private open class MapClient(private val context: Context, private val open: (St
 
 private fun Color.css() = "#%06X".format(toArgb() and 0xFFFFFF)
 
-private fun Point.json() = JSONArray(listOf(longitude(), latitude()))
+private fun Point.json() = JSONArray(listOf(lon, lat))
 
 fun Sight.json() = JSONObject().put(
     "around",

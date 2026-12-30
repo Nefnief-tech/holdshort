@@ -26,7 +26,6 @@ private val Context.store by preferencesDataStore("settings")
 
 data class Settings(
     val keys: ApiKeys = ApiKeys(),
-    val mapboxToken: String = "",
     val metric: Boolean = true,
     /** US dollars per month; FlightAware's personal tier includes 5. */
     val aeroBudget: Int = 5,
@@ -40,12 +39,8 @@ data class Settings(
     val live: Boolean = true,
     val widgets: WidgetLook = WidgetLook(),
     /** Time zone that time differences are shown against. Stays when the phone travels. */
-    val home: String = "",
-    /** Mapbox instead of the free map. */
-    val useMapbox: Boolean = false
+    val home: String = ""
 ) {
-    /** Null means the free map. */
-    val mapbox: String? get() = mapboxToken.takeIf { it.isNotBlank() && useMapbox }
     val homeZone: ZoneId get() = runCatching { ZoneId.of(home) }.getOrDefault(ZoneId.systemDefault())
 }
 
@@ -66,7 +61,6 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
     private val aviationstack = stringPreferencesKey("aviationstack")
     private val openSkyId = stringPreferencesKey("opensky_id")
     private val openSkySecret = stringPreferencesKey("opensky_secret")
-    private val mapbox = stringPreferencesKey("mapbox")
     private val metric = booleanPreferencesKey("metric")
     private val aeroBudget = intPreferencesKey("aero_budget")
     private val aviationstackBudget = intPreferencesKey("aviationstack_budget")
@@ -80,7 +74,6 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
     private val widgetOthers = booleanPreferencesKey("widget_others")
     private val widgetDark = booleanPreferencesKey("widget_dark")
     private val home = stringPreferencesKey("home_zone")
-    private val useMapbox = booleanPreferencesKey("use_mapbox")
     private val hiddenLive = stringSetPreferencesKey("live_hidden")
 
     val flow: Flow<Settings> = context.store.data.map { p ->
@@ -94,7 +87,6 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
                 p[skylink].orEmpty(),
                 p[aeroDataBox].orEmpty()
             ),
-            p[mapbox].orEmpty(),
             p[metric] ?: d.metric,
             p[aeroBudget] ?: d.aeroBudget,
             p[aviationstackBudget] ?: d.aviationstackBudget,
@@ -107,8 +99,7 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
                 p[widgetOthers] ?: d.widgets.others,
                 p[widgetDark] ?: d.widgets.dark
             ),
-            p[home].orEmpty(),
-            p[useMapbox] ?: d.useMapbox
+            p[home].orEmpty()
         )
     }
 
@@ -120,7 +111,6 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
             p[aviationstack] = s.keys.aviationstack.trim()
             p[openSkyId] = s.keys.openSkyId.trim()
             p[openSkySecret] = s.keys.openSkySecret.trim()
-            p[mapbox] = s.mapboxToken.trim()
             p[metric] = s.metric
             p[aeroBudget] = s.aeroBudget
             p[aviationstackBudget] = s.aviationstackBudget
@@ -135,14 +125,17 @@ class SettingsStore @Inject constructor(@param:ApplicationContext private val co
             p[widgetColors] = s.widgets.airlineColors
             p[widgetOthers] = s.widgets.others
             p[widgetDark] = s.widgets.dark
-            p[useMapbox] = s.useMapbox
             if (s.home.isNotEmpty()) p[home] = s.home
         }
     }
 
     /** The app is first opened at home more often than not; Settings can change it. */
     suspend fun rememberHome() {
-        context.store.edit { if (it[home] == null) it[home] = ZoneId.systemDefault().id }
+        context.store.edit {
+            if (it[home] == null) it[home] = ZoneId.systemDefault().id
+            // The key of a map this app no longer has.
+            it.remove(stringPreferencesKey("mapbox"))
+        }
     }
 
     /** Flights whose live notification was swiped away. */

@@ -1,8 +1,8 @@
-# Holdshort
+<h1 align="center"><img src="docs/brand/banner.webp" width="100%" alt="Holdshort: your flight, from gate to belt"></h1>
 
-**Your flight, from gate to belt.** A flight tracker for Android, without an account and without a server: your phone asks the flight data services itself.
+<p align="center">A flight tracker for Android, without an account and without a server: your phone asks the flight data services itself.</p>
 
-### [Download for Android](https://github.com/Nefnief-tech/holdshort/releases/latest/download/holdshort.apk)
+<p align="center"><a href="https://github.com/Nefnief-tech/holdshort/releases/latest/download/holdshort.apk"><img src="docs/brand/button.webp" height="56" alt="Download for Android"></a></p>
 
 For Android 8 or newer on arm64 phones, which is nearly all of them. Open the file on the phone, then add your first flight number.
 
